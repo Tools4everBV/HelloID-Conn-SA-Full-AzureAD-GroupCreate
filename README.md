@@ -1,121 +1,120 @@
-<!-- Description -->
+# HelloID-Conn-SA-Full-EntraID-GroupCreate
+
+> [!IMPORTANT]
+> This repository contains the connector and configuration code only. The implementer is responsible for acquiring the connection details such as certificate, tenant ID, and application ID. You might need administrator consent and to configure an App Registration in Microsoft Entra ID before implementing this connector. Please contact the client's application owner to coordinate the requirements.
+
 ## Description
-This HelloID Service Automation Delegated Form can create Azure groups. The following options are available:
- 1. Enter a name for the Group
- 3. The displayname, mail, mailnickname and description are generated
- 4. Optional, change the generated displayname, mailnickname or description if needed
- 5. Optional, select owner(s)
- 6. Optional, select member(s)
- 7. After confirmation the group is created (and the owner(s) and member(s) are added)
 
-## Versioning
-| Version | Description | Date |
-| - | - | - |
-| 1.0.2   | Added version number and updated code for SA-agent and auditlogging | 2022/08/16  |
-| 1.0.1   | Added version number and updated all-in-one script | 2021/11/08  |
-| 1.0.0   | Initial release | 2021/09/02  |
+HelloID-Conn-SA-Full-EntraID-GroupCreate is a delegated form designed for use with HelloID Service Automation (SA). It can be imported into HelloID and customized according to your requirements.
 
-<!-- Requirements -->
-## Requirements
-This script uses the Microsoft Graph API and requires an App Registration with App permissions:
-*	Read and Write all user’s full profiles by using <b><i>User.ReadWrite.All</i></b>
-*	Read and Write all groups in an organization’s directory by using <b><i>Group.ReadWrite.All</i></b>
-*	Read and Write data to an organization’s directory by using <b><i>Directory.ReadWrite.All</i></b>
- 
-<!-- TABLE OF CONTENTS -->
-## Table of Contents
-* [Description](#description)
-* [Requirements](#requirements)
-* [Introduction](#introduction)
-* [Getting the Azure AD graph API access](#getting-the-azure-ad-graph-api-access)
-  * [Application Registration](#application-registration)
-  * [Configuring App Permissions](#configuring-app-permissions)
-  * [Authentication and Authorization](#authentication-and-authorization)
-* [All-in-one PowerShell setup script](#all-in-one-powershell-setup-script)
-  * [Getting started](#getting-started)
-* [Post-setup configuration](#post-setup-configuration)
-* [Manual resources](#manual-resources)
+By using this delegated form, you can create a Microsoft Entra ID (formerly Azure AD) group. The following options are available:
 
+1. Choose the group type: Microsoft 365 group or Security group.
+2. Enter the display name, description, and mail nickname of the group. The display name and mail nickname are validated on uniqueness in Microsoft Entra ID.
+3. Select one or more owners (required) and members (optional) from the enabled users in Microsoft Entra ID.
+4. Create the group, with its owners and members, in a single request.
 
-## Introduction
-The interface to communicate with Microsoft Azure AD is through the Microsoft Graph API.
+## Getting started
 
-<!-- GETTING STARTED -->
-## Getting the Azure AD graph API access
+### Requirements
 
-By using this connector you will have the ability to create an Azure AD Group.
+#### App Registration & Certificate Setup
 
-### Application Registration
-The first step to connect to Graph API and make requests, is to register a new <b>Azure Active Directory Application</b>. The application is used to connect to the API and to manage permissions.
+Before implementing this connector, make sure to configure a Microsoft Entra ID App Registration. During the setup process, you'll create a new App Registration in the Entra portal, assign the necessary API permissions, and generate and assign a certificate.
 
-* Navigate to <b>App Registrations</b> in Azure, and select “New Registration” (<b>Azure Portal > Azure Active Directory > App Registration > New Application Registration</b>).
-* Next, give the application a name. In this example we are using “<b>HelloID PowerShell</b>” as application name.
-* Specify who can use this application (<b>Accounts in this organizational directory only</b>).
-* Specify the Redirect URI. You can enter any url as a redirect URI value. In this example we used http://localhost because it doesn't have to resolve.
-* Click the “<b>Register</b>” button to finally create your new application.
+Follow the official Microsoft documentation for creating an App Registration and setting up certificate-based authentication:
 
-Some key items regarding the application are the Application ID (which is the Client ID), the Directory ID (which is the Tenant ID) and Client Secret.
+* [App-only authentication with certificate](https://learn.microsoft.com/en-us/powershell/exchange/app-only-auth-powershell-v2?view=exchange-ps#set-up-app-only-authentication)
 
-### Configuring App Permissions
-The [Microsoft Graph documentation](https://docs.microsoft.com/en-us/graph) provides details on which permission are required for each permission type.
+#### HelloID-specific configuration
 
-To assign your application the right permissions, navigate to <b>Azure Portal > Azure Active Directory >App Registrations</b>.
-Select the application we created before, and select “<b>API Permissions</b>” or “<b>View API Permissions</b>”.
-To assign a new permission to your application, click the “<b>Add a permission</b>” button.
-From the “<b>Request API Permissions</b>” screen click “<b>Microsoft Graph</b>”.
-For this connector the following permissions are used as <b>Application permissions</b>:
-*	Read and Write all user’s full profiles by using <b><i>User.ReadWrite.All</i></b>
-*	Read and Write all groups in an organization’s directory by using <b><i>Group.ReadWrite.All</i></b>
-*	Read and Write data to an organization’s directory by using <b><i>Directory.ReadWrite.All</i></b>
+Once you have completed the Microsoft setup and followed their best practices, configure the following HelloID-specific requirements.
 
-Some high-privilege permissions can be set to admin-restricted and require an administrators consent to be granted.
+* API Permissions (Application permissions):
+  * `Group.ReadWrite.All` - To check existing groups and create the group (`Group.Create` together with `Group.Read.All` is also sufficient)
+  * `User.Read.All` - To list the enabled users for the owners and members selection
 
-To grant admin consent to our application press the “<b>Grant admin consent for TENANT</b>” button.
+#### Convert .pfx to base64 string
 
-### Authentication and Authorization
-There are multiple ways to authenticate to the Graph API with each has its own pros and cons, in this example we are using the Authorization Code grant type.
+HelloID requires a base64 string to import the certificate. With the example below, it is possible to create a base64 string:
 
-*	First we need to get the <b>Client ID</b>, go to the <b>Azure Portal > Azure Active Directory > App Registrations</b>.
-*	Select your application and copy the Application (client) ID value.
-*	After we have the Client ID we also have to create a <b>Client Secret</b>.
-*	From the Azure Portal, go to <b>Azure Active Directory > App Registrations</b>.
-*	Select the application we have created before, and select "<b>Certificates and Secrets</b>". 
-*	Under “Client Secrets” click on the “<b>New Client Secret</b>” button to create a new secret.
-*	Provide a logical name for your secret in the Description field, and select the expiration date for your secret.
-*	It's IMPORTANT to copy the newly generated client secret, because you cannot see the value anymore after you close the page.
-*	At least we need to get is the <b>Tenant ID</b>. This can be found in the Azure Portal by going to <b>Azure Active Directory > Custom Domain Names</b>, and then finding the .onmicrosoft.com domain.
+```powershell
+$filePath = 'C:\Cert'
+$pfxCertName = 'Cert.pfx'
+$pfxPath = "$filePath\$pfxCertName"
 
+$fileContentBytes = [System.IO.File]::ReadAllBytes("$pfxPath")
+[System.Convert]::ToBase64String($fileContentBytes) | Set-Content "$filePath\HelloID_Cert_Base64.txt"
+```
 
-## All-in-one PowerShell setup script
-The PowerShell script "createform.ps1" contains a complete PowerShell script using the HelloID API to create the complete Form including user defined variables, tasks and data sources.
+### Connection settings
 
-_Please note that this script asumes none of the required resources do exists within HelloID. The script does not contain versioning or source control_
+The following global variables must be configured in HelloID when importing and configuring the delegated form.
 
-### Getting started
-Please follow the documentation steps on [HelloID Docs](https://docs.helloid.com/hc/en-us/articles/360017556559-Service-automation-GitHub-resources) in order to setup and run the All-in one Powershell Script in your own environment.
+| Variable name | Description | Required |
+| ------------- | ----------- | -------- |
+| EntraIdTenantId | The unique identifier (ID) of the tenant in Microsoft Entra ID | Yes |
+| EntraIdAppId | The unique identifier (ID) of the App Registration in Microsoft Entra ID | Yes |
+| EntraIdCertificateBase64String | The Base64-encoded string representation of the app certificate (secret) | Yes |
+| EntraIdCertificatePassword | The password associated with the app certificate (secret) | Yes |
 
+### All-in-one PowerShell setup script
 
-## Post-setup configuration
-After the all-in-one PowerShell script has run and created all the required resources. The following items need to be configured according to your own environment
- 1. Update the following [user defined variables](https://docs.helloid.com/hc/en-us/articles/360014169933-How-to-Create-and-Manage-User-Defined-Variables)
-<table>
-  <tr><td><strong>Variable name</strong></td><td><strong>Example value</strong></td><td><strong>Description</strong></td></tr>
-  <tr><td>AADtenantID</td><td>Azure AD Tenant Id</td><td>Id of the Azure tenant</td></tr>
-  <tr><td>AADAppId</td><td>Azure AD App Id</td><td>Id of the Azure app</td></tr>
-<tr><td>AADAppSecret</td><td>Azure AD App Secret</td><td>Secreat of the Azure app</td></tr>
-</table>
+The PowerShell script "createform.ps1" contains a complete PowerShell script using the HelloID API to create the complete form including user defined variables, tasks and data sources.
 
-## Manual resources
-This Delegated Form uses the following resources in order to run
+> [!NOTE]
+> This script assumes none of the required resources exist within HelloID. The script does not contain versioning or source control.
 
-### Powershell data source 'Azure-AD-Group-Create-generate-table-Users'
+Please follow the documentation steps on [HelloID Docs](https://docs.helloid.com/hc/en-us/articles/360017556559-Service-automation-GitHub-resources) in order to setup and run the All-in-one PowerShell Script in your own environment.
 
-### Powershell data source 'Azure-AD-Group-Create-check-names'
+## Remarks
 
-### Delegated form task 'Azure AD Group - Create'
+### Group types
+
+* Microsoft 365 group: created with `groupTypes = Unified`, `mailEnabled = true` and `securityEnabled = false`.
+* Security group: created with an empty `groupTypes`, `mailEnabled = false` and `securityEnabled = true`.
+* The visibility is set to `Public` in the task (`$visibility`). Change this fixed value if groups must be `Private` by default.
+
+### Mail address
+
+* The mail address of a Microsoft 365 group is assigned by Microsoft Entra ID, based on the mail nickname and the default domain of the tenant. No domain is configured in the form.
+
+### Validation
+
+* Display name: checked against the display names of all groups.
+* Mail nickname: checked against the mail nicknames of all groups. Users or contacts with the same alias are not checked; such a clash is returned as an error by Microsoft Graph when the group is created.
+
+### Owners and members
+
+* Only enabled users can be selected. At least one owner is required, because a group created with application permissions otherwise has no owner.
+* Owners and members are added in the same request that creates the group (`owners@odata.bind` and `members@odata.bind`). Microsoft Graph supports up to 20 owners and members combined in this request.
+
+### Certificate-Based Authentication
+
+* JWT Token Generation: The connector uses certificate-based authentication to generate JSON Web Tokens (JWT) for secure communication with Microsoft Graph API. The certificate is converted from a base64 string and used to sign the JWT assertion for OAuth2 authentication.
+
+## Development resources
+
+### API endpoints
+
+The following Microsoft Graph API endpoints are used by the connector:
+
+| Endpoint | Method | Description |
+| -------- | ------ | ----------- |
+| /v1.0/groups | GET | Check whether the display name or mail nickname is in use |
+| /v1.0/users | GET | List enabled users for the owners and members selection |
+| /v1.0/groups | POST | Create the group with its owners and members |
+
+### API documentation
+
+* [List groups](https://learn.microsoft.com/en-us/graph/api/group-list)
+* [List users](https://learn.microsoft.com/en-us/graph/api/user-list)
+* [Create group](https://learn.microsoft.com/en-us/graph/api/group-post-groups)
 
 ## Getting help
-_If you need help, feel free to ask questions on our [forum](https://forum.helloid.com/forum/helloid-connectors/service-automation/190-helloid-sa-azure-ad-create-group)_
 
-## HelloID Docs
-The official HelloID documentation can be found at: https://docs.helloid.com/
+> 💡 Tip: For more information on Delegated Forms, please refer to our [documentation](https://docs.helloid.com/en/service-automation/delegated-forms.html) pages.
+
+## HelloID docs
+
+The official HelloID documentation can be found at: [https://docs.helloid.com/](https://docs.helloid.com/)
