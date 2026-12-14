@@ -1,203 +1,221 @@
 [
-    {
-        "key":  "groupType",
-        "templateOptions":  {
-                                "label":  "Group type",
-                                "required":  true,
-                                "useObjects":  false,
-                                "useDataSource":  false,
-                                "useFilter":  false,
-                                "options":  [
-                                                "Microsoft 365 group",
-                                                "Security group"
-                                            ]
-                            },
-        "type":  "dropdown",
-        "defaultValue":  "Microsoft 365 group",
-        "summaryVisibility":  "Show",
-        "textOrLabel":  "text",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
+  {
+    "key": "groupType",
+    "templateOptions": {
+      "label": "Group type",
+      "required": true,
+      "useObjects": false,
+      "useDataSource": false,
+      "useFilter": false,
+      "options": [
+        "Microsoft 365 group",
+        "Security group"
+      ]
     },
-    {
-        "key":  "groupName",
-        "templateOptions":  {
-                                "label":  "Group Name",
-                                "required":  true
-                            },
-        "type":  "input",
-        "summaryVisibility":  "Show",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
+    "type": "dropdown",
+    "defaultValue": "Microsoft 365 group",
+    "textOrLabel": "text",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": false
+  },
+  {
+    "key": "displayName",
+    "templateOptions": {
+      "label": "Display name",
+      "placeholder": "IT department",
+      "required": true,
+      "minLength": 1,
+      "maxLength": 256
     },
-    {
-        "key":  "naming",
-        "templateOptions":  {
-                                "label":  "Naming",
-                                "required":  true,
-                                "grid":  {
-                                             "columns":  [
-                                                             {
-                                                                 "headerName":  "Display Name",
-                                                                 "field":  "displayName"
-                                                             },
-                                                             {
-                                                                 "headerName":  "Description",
-                                                                 "field":  "description"
-                                                             },
-                                                             {
-                                                                 "headerName":  "Mail",
-                                                                 "field":  "mail"
-                                                             },
-                                                             {
-                                                                 "headerName":  "Mail Nickname",
-                                                                 "field":  "mailNickname"
-                                                             }
-                                                         ],
-                                             "height":  300,
-                                             "rowSelection":  "single"
-                                         },
-                                "dataSourceConfig":  {
-                                                         "dataSourceGuid":  "$dataSourceGuid_0",
-                                                         "input":  {
-                                                                       "propertyInputs":  [
-                                                                                              {
-                                                                                                  "propertyName":  "Name",
-                                                                                                  "otherFieldValue":  {
-                                                                                                                          "otherFieldKey":  "groupName"
-                                                                                                                      }
-                                                                                              }
-                                                                                          ]
-                                                                   }
-                                                     },
-                                "useFilter":  true,
-                                "defaultSelectorProperty":  "mail",
-                                "useDefault":  true
-                            },
-        "hideExpression":  "!model[\"groupType\"]",
-        "type":  "grid",
-        "summaryVisibility":  "Show",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  true
+    "type": "input",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": false
+  },
+  {
+    "key": "displayNameValidation",
+    "templateOptions": {
+      "label": "Display name validation",
+      "placeholder": "Display name will be validated on uniqueness in Entra ID",
+      "required": true,
+      "readonly": true,
+      "pattern": "^Valid.*",
+      "useDataSource": true,
+      "displayField": "output",
+      "dataSourceConfig": {
+        "dataSourceGuid": "$dataSourceGuid_0",
+        "input": {
+          "propertyInputs": [
+            {
+              "propertyName": "displayName",
+              "otherFieldValue": {
+                "otherFieldKey": "displayName"
+              }
+            }
+          ]
+        }
+      }
     },
-    {
-        "key":  "displayName",
-        "templateOptions":  {
-                                "label":  "Display Name",
-                                "useDataSource":  false,
-                                "displayField":  "displayName",
-                                "required":  true,
-                                "placeholder":  "Loading...",
-                                "useDependOn":  true,
-                                "dependOn":  "naming",
-                                "dependOnProperty":  "displayName"
-                            },
-        "hideExpression":  "!model[\"naming\"]",
-        "type":  "input",
-        "summaryVisibility":  "Show",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
+    "type": "input",
+    "validation": {
+      "messages": {
+        "pattern": "No valid value"
+      }
     },
-    {
-        "key":  "description",
-        "templateOptions":  {
-                                "label":  "Description",
-                                "useDataSource":  false,
-                                "displayField":  "description",
-                                "placeholder":  "Loading...",
-                                "useDependOn":  true,
-                                "dependOn":  "naming",
-                                "dependOnProperty":  "description"
-                            },
-        "hideExpression":  "!model[\"naming\"]",
-        "type":  "input",
-        "summaryVisibility":  "Show",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
+    "hideExpression": "!model[\"displayName\"]",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": false
+  },
+  {
+    "key": "description",
+    "templateOptions": {
+      "label": "Description",
+      "maxLength": 1024
     },
-    {
-        "key":  "mailNickname",
-        "templateOptions":  {
-                                "label":  "Mail Nickname",
-                                "useDependOn":  true,
-                                "dependOn":  "naming",
-                                "dependOnProperty":  "mailNickname",
-                                "placeholder":  "Loading...",
-                                "required":  true
-                            },
-        "hideExpression":  "!model[\"naming\"]",
-        "type":  "input",
-        "defaultValue":  "",
-        "summaryVisibility":  "Show",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
+    "type": "input",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": false
+  },
+  {
+    "key": "mailNickname",
+    "templateOptions": {
+      "label": "Mail nickname",
+      "placeholder": "it-department",
+      "required": true,
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$"
     },
-    {
-        "key":  "multiselectOwners",
-        "templateOptions":  {
-                                "label":  "Owners",
-                                "useObjects":  false,
-                                "useFilter":  true,
-                                "options":  [
-                                                "Option 1",
-                                                "Option 2",
-                                                "Option 3"
-                                            ],
-                                "useDataSource":  true,
-                                "valueField":  "UserPrincipalName",
-                                "textField":  "UserPrincipalName",
-                                "dataSourceConfig":  {
-                                                         "dataSourceGuid":  "$dataSourceGuid_1",
-                                                         "input":  {
-                                                                       "propertyInputs":  [
-
-                                                                                          ]
-                                                                   }
-                                                     }
-                            },
-        "hideExpression":  "!model[\"naming\"]",
-        "type":  "multiselect",
-        "summaryVisibility":  "Show",
-        "textOrLabel":  "text",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
+    "type": "input",
+    "validation": {
+      "messages": {
+        "pattern": "Use only letters, numbers, periods, hyphens and underscores (no spaces, no @domain)."
+      }
     },
-    {
-        "key":  "multiselectMembers",
-        "templateOptions":  {
-                                "label":  "Members",
-                                "useObjects":  false,
-                                "useFilter":  true,
-                                "options":  [
-                                                "Option 1",
-                                                "Option 2",
-                                                "Option 3"
-                                            ],
-                                "useDataSource":  true,
-                                "valueField":  "UserPrincipalName",
-                                "textField":  "UserPrincipalName",
-                                "dataSourceConfig":  {
-                                                         "dataSourceGuid":  "$dataSourceGuid_2",
-                                                         "input":  {
-                                                                       "propertyInputs":  [
-
-                                                                                          ]
-                                                                   }
-                                                     }
-                            },
-        "hideExpression":  "!model[\"naming\"]",
-        "type":  "multiselect",
-        "summaryVisibility":  "Show",
-        "textOrLabel":  "text",
-        "requiresTemplateOptions":  true,
-        "requiresKey":  true,
-        "requiresDataSource":  false
-    }
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": false
+  },
+  {
+    "key": "mailNicknameValidation",
+    "templateOptions": {
+      "label": "Mail nickname validation",
+      "placeholder": "Mail nickname will be validated on uniqueness in Entra ID",
+      "required": true,
+      "readonly": true,
+      "pattern": "^Valid.*",
+      "useDataSource": true,
+      "displayField": "output",
+      "dataSourceConfig": {
+        "dataSourceGuid": "$dataSourceGuid_1",
+        "input": {
+          "propertyInputs": [
+            {
+              "propertyName": "mailNickname",
+              "otherFieldValue": {
+                "otherFieldKey": "mailNickname"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "type": "input",
+    "validation": {
+      "messages": {
+        "pattern": "No valid value"
+      }
+    },
+    "hideExpression": "!model[\"mailNickname\"]",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": false
+  },
+  {
+    "key": "gridOwners",
+    "templateOptions": {
+      "label": "Owners",
+      "required": true,
+      "grid": {
+        "columns": [
+          {
+            "headerName": "Display Name",
+            "field": "displayName"
+          },
+          {
+            "headerName": "User Principal Name",
+            "field": "userPrincipalName"
+          },
+          {
+            "headerName": "Mail",
+            "field": "mail"
+          }
+        ],
+        "height": 300,
+        "rowSelection": "multiple"
+      },
+      "dataSourceConfig": {
+        "dataSourceGuid": "$dataSourceGuid_2",
+        "input": {
+          "propertyInputs": []
+        }
+      },
+      "useFilter": true,
+      "useDefault": false,
+      "allowCsvDownload": false
+    },
+    "type": "multiselectgrid",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": true
+  },
+  {
+    "key": "gridMembers",
+    "templateOptions": {
+      "label": "Members",
+      "required": false,
+      "grid": {
+        "columns": [
+          {
+            "headerName": "Display Name",
+            "field": "displayName"
+          },
+          {
+            "headerName": "User Principal Name",
+            "field": "userPrincipalName"
+          },
+          {
+            "headerName": "Mail",
+            "field": "mail"
+          }
+        ],
+        "height": 300,
+        "rowSelection": "multiple"
+      },
+      "dataSourceConfig": {
+        "dataSourceGuid": "$dataSourceGuid_2",
+        "input": {
+          "propertyInputs": []
+        }
+      },
+      "useFilter": true,
+      "useDefault": false,
+      "allowCsvDownload": false
+    },
+    "type": "multiselectgrid",
+    "summaryVisibility": "Show",
+    "requiresTemplateOptions": true,
+    "requiresKey": true,
+    "requiresDataSource": true
+  }
 ]
